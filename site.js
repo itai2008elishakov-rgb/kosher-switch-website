@@ -281,7 +281,7 @@
         if (!r.ok || j.success === "false" || j.success === false) throw new Error(j.message || r.status);
         status.className = "cstatus ok"; status.textContent = form.dataset.ok; form.reset();
       } catch (err) {
-        status.className = "cstatus err"; status.innerHTML = form.dataset.err + ' <a href="mailto:kosherswitch@outlook.com" style="color:inherit">kosherswitch@outlook.com</a>';
+        status.className = "cstatus err"; status.innerHTML = form.dataset.err + ' <a href="mailto:support@kosher-switch.com" style="color:inherit">support@kosher-switch.com</a>';
       }
       btn.disabled = false;
     });
