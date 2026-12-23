@@ -995,3 +995,52 @@ code, kbd, .code, .key, input[inputmode="numeric"] { font-variant-numeric: slash
 .chip .ico { width: 18px; height: 18px; color: var(--gold-2); }
 /* no coloured haze behind the phones */
 .glow, .halo, .halo2 { display: none; }
+
+/* ---------- plans: both cards share one row grid, so every line and button sits level ---------- */
+.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.plan { display: grid; grid-row: span 8; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+.plan > .icon { margin-bottom: 18px; }
+.plan > h3 { margin: 0 0 4px; }
+.plan .price { margin-top: 18px; }
+.plan .p1 { font-size: 2rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.plan .p2 { font-size: 1.4rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.plan .trial { margin-top: 6px; font-size: .92rem; }
+.plan .checks { margin-top: 20px; align-self: start; }
+.plan .buy { align-self: end; margin-top: 26px; }
+.plan .buy-label { font-size: .85rem; margin-bottom: 10px; }
+.buy-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.buy-row .btn { width: 100%; padding-inline: 12px; }
+.plan .corner { position: absolute; top: 26px; inset-inline-end: 26px; font-size: .78rem; font-weight: 600; color: var(--gold-2); padding: 5px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(224,182,74,.45); }
+.plans-note { max-width: 70ch; margin: 22px 0 0; font-size: .92rem; }
+@media (max-width: 760px) { .plans { grid-template-columns: 1fr; } .plan { grid-row: auto; grid-template-rows: none; } }
+@supports not (grid-template-rows: subgrid) { .plan { display: flex; flex-direction: column; } .plan .buy { margin-top: auto; padding-top: 26px; } }
+
+/* ---------- gold used sparingly: the seal, the main button, one accent per section ---------- */
+.gnav { background: var(--bg) !important; box-shadow: 0 1px 0 rgba(255,255,255,.07); }
+.tile .icon, .xc .icon { color: var(--ink); background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.checks li::before { content: ""; top: 5px; width: 16px; height: 16px; border-radius: 0; background: none; color: inherit;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E") center / contain no-repeat;
+  background-color: var(--sub); }
+.checks li { padding-left: 28px; } [dir="rtl"] .checks li { padding-left: 0; padding-right: 28px; }
+.tile.gold, .tile.best { background: linear-gradient(180deg, var(--tile-2), var(--tile)); box-shadow: inset 0 0 0 1px rgba(224,182,74,.32); }
+.btn.gold { background: var(--gold-2); box-shadow: none; }
+.btn.gold:hover { background: var(--gold); }
+.status.live { color: var(--gold-2); background: none; box-shadow: inset 0 0 0 1px rgba(224,182,74,.45); }
+.tile .big { color: var(--ink); }
+h2 .gold-text, h3 .gold-text, .title .gold-text { color: var(--sub); }
+
+/* ---------- one left edge: blocks under a left-aligned heading start where the heading starts ---------- */
+.faq { margin: 0; }
+.note { margin: 30px 0 0; }
+.brands { justify-content: flex-start; margin: 46px 0 0; }
+.statement .faq, .contact .faq, .final .brands { margin-inline: auto; }
+/* fewer gold spots: numbers, ticks and small labels in white/grey; gold stays for the seal, main buttons, links and one headline */
+.stat b, .vs tr.score td.us b, .note b { color: var(--ink); }
+.vs th.us { color: var(--ink); }
+.vs .us .yes { color: #0b2148; background: var(--ink); }
+.faq summary::after { color: var(--sub); }
+.story-step .n, .tale-txt .n, .scene .cap .tag, .setup .when, .he-line { color: var(--sub); }
+.chip .ico { color: var(--ink); }
+.vs .us { background: rgba(255,255,255,.04); }
+.vs td:not(.us) .yes { color: var(--ink); background: rgba(255,255,255,.12); }
