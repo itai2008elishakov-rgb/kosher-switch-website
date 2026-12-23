@@ -104,27 +104,36 @@
   // Footer columns fold open on phones.
   document.querySelectorAll(".foot .dir h4").forEach(h => h.addEventListener("click", () => h.parentElement.classList.toggle("open")));
 
-  // A soft light follows the cursor over tiles.
-  if (!still && matchMedia("(pointer: fine)").matches) addEventListener("pointermove", e => {
-    const t = e.target.closest && e.target.closest(".tile");
-    if (!t) return;
-    const r = t.getBoundingClientRect();
-    t.style.setProperty("--mx", e.clientX - r.left + "px"); t.style.setProperty("--my", e.clientY - r.top + "px");
-  }, { passive: true });
-
-
   // Reveal on scroll; children of [data-stagger] come in one after another.
+  // Headlines rise word by word out of a mask.
+  if (!still) document.querySelectorAll(".display.rv, .title.rv, .final .title").forEach(el => {
+    el.classList.remove("rv"); el.classList.add("sp");
+    let k = 0;
+    const walk = n => [...n.childNodes].forEach(c => {
+      if (c.nodeType === 1) return walk(c);
+      if (c.nodeType !== 3 || !c.data.trim()) return;
+      const f = document.createDocumentFragment();
+      c.data.split(/(\s+)/).forEach(w => {
+        if (!w.trim()) return f.append(w);
+        const m = document.createElement("span"), i = document.createElement("span");
+        m.className = "m"; i.textContent = w; i.style.setProperty("--k", k++); m.append(i); f.append(m);
+      });
+      c.replaceWith(f);
+    });
+    walk(el);
+  });
   document.querySelectorAll("[data-stagger]").forEach(g => [...g.children].forEach((c, i) => {
     c.classList.add("rv"); c.style.setProperty("--i", i % 6);
   }));
-  if (still) document.querySelectorAll(".rv").forEach(el => el.classList.add("in"));
+  const APPEAR = ".rv, .sp, .final .wrap";
+  if (still) document.querySelectorAll(APPEAR).forEach(el => el.classList.add("in"));
   else {
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
     }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-    document.querySelectorAll(".rv").forEach(el => io.observe(el));
+    document.querySelectorAll(APPEAR).forEach(el => io.observe(el));
     // Whatever is already on screen comes in right after the first paint.
-    setTimeout(() => document.querySelectorAll(".rv").forEach(el => {
+    setTimeout(() => document.querySelectorAll(APPEAR).forEach(el => {
       if (el.getBoundingClientRect().top < innerHeight * 0.95) { el.classList.add("in"); io.unobserve(el); }
     }), 60);
   }
@@ -147,13 +156,13 @@
   });
 
   // Pinned scenes: --p goes 0 → 1 while the scene scrolls past; past halfway it turns kosher.
-  const scenes = [...document.querySelectorAll(".scene, .purify, .versus, .fleet, .tale")];
+  const scenes = [...document.querySelectorAll(".scene, .versus, .fleet, .tale")];
   const stepOf = (s, p) => {
-    if (s.classList.contains("purify")) s.dataset.step = p < 0.3 ? 0 : p < 0.62 ? 1 : 2;
     if (s.classList.contains("tale")) {
       const n = s.querySelectorAll(".tale-txt > div").length;
       const i = Math.min(n - 1, Math.floor(p * n * 0.999));
       if (s.dataset.i !== String(i)) {
+        s.querySelectorAll(".scr img").forEach(el => el.classList.toggle("was", el.classList.contains("on")));
         s.dataset.i = i;
         s.querySelectorAll(".tale-txt > div, .tale .scr img, .tale .dots i").forEach(el => el.classList.toggle("on", +el.dataset.i === i));
       }
@@ -164,16 +173,70 @@
       devs.forEach((d, i) => { const on = p > 0.12 + i * (0.62 / devs.length); d.classList.toggle("on", on); n += on; });
       const c = s.querySelector(".count"); if (c) c.textContent = n;
       s.querySelectorAll(".seg i").forEach((g, i) => g.classList.toggle("on", i < n));
+      s.classList.toggle("done", n === devs.length);
     }
   };
   document.querySelectorAll(".tale").forEach(t => ["tale-txt > div", "scr img", "dots i"].forEach(q => t.querySelectorAll("." + q).forEach((el, i) => el.dataset.i = i)));
+  if (!still) document.querySelectorAll(".tale").forEach(t => stepOf(t, 0)); // the first screen is there before any scrolling
   if (still) scenes.forEach(s => { s.style.setProperty("--p", 1); s.classList.add("is-on"); s.querySelectorAll(".dev").forEach(d => d.classList.add("on")); stepOf(s, 1); });
+
+  // The menu bar takes the colours of whatever is under it.
+  const tones = [...document.querySelectorAll("#page > .night, #page > .hero, #page > .scene")];
+  const tone = () => {
+    const y = 32;
+    const on = tones.some(t => { const r = t.getBoundingClientRect(); return r.top <= y && r.bottom > y && (t.classList.contains("night") || t.classList.contains("is-on")); });
+    if (nav && nav._tone !== on) { nav._tone = on; nav.classList.toggle("night", on); }
+  };
+  // Blue panels widen to the full screen as they arrive.
+  const grows = [...document.querySelectorAll(".grow")];
+  const compass = document.querySelector("[data-compass]");
+  // Depth: some phones drift a little slower than the page; gallery phones turn as they pass the middle.
+  const drift = [...document.querySelectorAll(".pic .art .dev, .product .dev, #parents .dev, .schools-band .dev")];
+  drift.forEach(d => d.classList.add("drift"));
+  document.querySelectorAll(".vs tr").forEach((r, i) => r.style.setProperty("--row", i));
+  const turn = g => {
+    const w = innerWidth;
+    for (const f of g.children) {
+      const r = f.getBoundingClientRect(), c = clamp((r.left + r.width / 2 - w / 2) / (w * 0.6), -1, 1);
+      f.style.setProperty("--c", c.toFixed(3)); f.style.setProperty("--c2", Math.abs(c).toFixed(3));
+    }
+  };
+  if (!still) document.querySelectorAll(".gallery").forEach(g => {
+    let t = false;
+    const go = () => { if (!t) { t = true; requestAnimationFrame(() => { turn(g); t = false; }); } };
+    g.addEventListener("scroll", go, { passive: true }); addEventListener("resize", go); turn(g);
+  });
 
   const frame = () => {
     const vh = innerHeight;
     const sc = scrollTop() > 8;
     if (nav && nav._sc !== sc) { nav._sc = sc; nav.classList.toggle("scrolled", sc); }
+    tone();
     if (still) return;
+    for (const g of grows) {
+      const t = g.getBoundingClientRect().top;
+      const v = clamp((vh - t) / (vh * 0.75)).toFixed(3);
+      if (g._g !== v) { g._g = v; g.style.setProperty("--g", v); }
+    }
+    for (const d of drift) {
+      const r = d.parentElement.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) continue;
+      const v = Math.round(clamp((r.top + r.height / 2) / vh, 0, 1) * 56 - 28);
+      if (d._v !== v) { d._v = v; d.style.setProperty("--v", v); }
+    }
+    if (compass) {
+      const r = compass.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < vh) {
+        const k = clamp((vh - r.top) / (vh * 0.5 + r.height * 0.75)), left = Math.round(121 * Math.pow(1 - k, 1.6));
+        if (compass._l !== left) {
+          compass._l = left;
+          compass.style.setProperty("--rot", -129 - left + "deg");
+          compass.querySelector("b").textContent = left + "°";
+          compass.classList.toggle("locked", left === 0);
+          const w = compass.querySelector(".read span"); w.textContent = left ? w.dataset.turn : w.dataset.there;
+        }
+      }
+    }
     for (const s of scenes) {
       if (!s._near) continue;
       const r = s.getBoundingClientRect();
@@ -225,19 +288,27 @@
     });
   });
 
-  // Hero switches flip by themselves every few seconds, until someone taps them.
+  // The hero turns kosher once by itself; after that the switch belongs to the visitor.
+  // The blue spreads out from the switch, so its centre is measured first.
   document.querySelectorAll(".switch-host[data-auto]").forEach(host => {
-    const flip = () => {
-      if (host.dataset.manual || still || document.hidden) return;
-      const r = host.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) return;
-      const on = !host.classList.contains("is-on");
-      host.classList.toggle("is-on", on);
-      host.querySelectorAll(".dev").forEach(d => d.classList.toggle("on", on));
+    const sw = host.querySelector(".switch-ui");
+    const aim = () => {
+      const r = sw.querySelector(".track").getBoundingClientRect(), h = host.getBoundingClientRect();
+      host.style.setProperty("--fx", r.left + r.width / 2 - h.left + "px"); host.style.setProperty("--fy", r.top + r.height / 2 - h.top + "px");
     };
-    host.querySelector(".switch-ui").addEventListener("click", () => { host.dataset.manual = "1"; });
-    setTimeout(() => { flip(); setInterval(flip, 3400); }, 1600);
+    new MutationObserver(tone).observe(host, { attributes: true, attributeFilter: ["class"] });
+    addEventListener("resize", aim); aim();
+    sw.addEventListener("click", () => { host.dataset.manual = "1"; });
+    const on = () => { if (host.dataset.manual) return; aim(); host.classList.add("is-on"); host.querySelectorAll(".dev").forEach(d => d.classList.add("on")); sw.setAttribute("aria-pressed", true); };
+    if (still) on(); else setTimeout(on, 2200);
   });
+
+  // Plans: monthly or yearly.
+  document.querySelectorAll("[data-bill]").forEach(b => b.addEventListener("click", () => {
+    const y = b.dataset.bill === "y", box = b.parentElement, plans = box.parentElement.querySelector(".plans");
+    box.classList.toggle("y", y); plans.classList.toggle("y", y); plans.classList.toggle("m", !y);
+    box.querySelectorAll("button").forEach(o => o.setAttribute("aria-pressed", o === b));
+  }));
 
   // Expanding cards: tap opens one on touch screens (a mouse just hovers).
   document.querySelectorAll(".xcards .xc").forEach(c => c.addEventListener("click", () => {
