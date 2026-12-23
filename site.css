@@ -365,6 +365,7 @@ a.tile:hover, .tile.lift:hover { transform: translateY(-6px); box-shadow: inset 
 .gallery figcaption { margin-top: 20px; font-weight: 600; }
 .gallery figcaption span { display: block; color: var(--sub); font-weight: 400; font-size: .9rem; }
 .gal-nav { display: flex; justify-content: flex-end; gap: 12px; margin-top: -40px; }
+@media (max-width: 860px) { .gal-nav { margin-top: 16px; } }
 .gal-nav button { width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; font-size: 1.3rem; color: var(--ink); background: rgba(255,255,255,.09);
   box-shadow: inset 0 0 0 1px var(--edge-2); transition: background .25s, opacity .25s; }
 .gal-nav button:hover { background: rgba(255,255,255,.16); }
@@ -599,7 +600,7 @@ code { display: block; background: rgba(0,0,0,.4); border-radius: 12px; padding:
 .versus .spin { position: absolute; z-index: 5; left: 50%; top: 50%; width: calc(var(--w) * .16); aspect-ratio: 1; margin: calc(var(--w) * -.08); border-radius: 50%;
   border: 3px solid rgba(255,255,255,.2); border-top-color: #fff; animation: spin .9s linear infinite; opacity: clamp(0, (var(--p) - .7) * 8, 1); }
 .versus .good .scr::before { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; box-shadow: inset 0 0 0 2px rgba(224,182,74,calc(var(--p) * .8)); border-radius: inherit; }
-@media (max-width: 640px) { .versus .dev { --w: min(170px, 28vh, 42vw); } .versus .pop { font-size: 9px; padding: 6px 7px; } }
+@media (max-width: 640px) { .versus .dev { --w: min(170px, 28vh, 42vw); } .versus .pop { font-size: 11px; padding: 6px 8px; } }
 
 /* ---------- film: every device turns kosher, one after another ---------- */
 .fleet { height: 260vh; padding: 0; }
