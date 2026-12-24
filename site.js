@@ -342,18 +342,24 @@
       });
       if (bad) return;
       btn.disabled = true; status.className = "cstatus"; status.textContent = form.dataset.sending;
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 90000);
       try {
         const r = await fetch("https://formsubmit.co/ajax/kosherswitch@outlook.com", {
-          method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+          method: "POST", signal: stop.signal, headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify({ name: f.name, email: f.email, topic: f.topic, message: f.message,
             _subject: "Kosher Switch website: " + f.topic, _template: "table", _replyto: f.email, _captcha: "false" })
         });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok || j.success === "false" || j.success === false) throw new Error(j.message || r.status);
+        if (!r.ok || String(j.success) !== "true") throw new Error(j.message || r.status);
         status.className = "cstatus ok"; status.textContent = form.dataset.ok; form.reset();
       } catch (err) {
-        status.className = "cstatus err"; status.innerHTML = form.dataset.err + ' <a href="mailto:support@kosher-switch.com" style="color:inherit">support@kosher-switch.com</a>';
+        status.className = "cstatus err"; status.textContent = form.dataset.err + " ";
+        // The visitor's text stays in the form, and the link opens an email with it already filled in.
+        const a = document.createElement("a"); a.textContent = "support@kosher-switch.com"; a.style.color = "inherit";
+        a.href = "mailto:support@kosher-switch.com?subject=" + encodeURIComponent("Kosher Switch: " + f.topic) + "&body=" + encodeURIComponent(f.message + "\n\n" + f.name);
+        status.append(a);
       }
+      clearTimeout(timer);
       btn.disabled = false;
     });
   });
